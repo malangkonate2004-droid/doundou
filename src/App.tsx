@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   BRAND_LOGO_SRC,
+  PRODUCT_VARIANTS,
   WHATSAPP_NUMBER_DIGITS,
   WHATSAPP_NUMBER_DISPLAY,
   type VariantId,
@@ -40,17 +41,25 @@ export default function App() {
   const totals = calculateCartTotals(bag);
 
   const handleAddToBag = (variantId: VariantId, qty = 1) => {
+    if (PRODUCT_VARIANTS[variantId].soldOut) return;
     setSelectedVariant(variantId);
     setBag((prev) => addVariantToBag(prev, variantId, qty));
     setDrawerOpen(true);
   };
 
   const handleAddDuo = () => {
+    if (
+      PRODUCT_VARIANTS['classic-v'].soldOut ||
+      PRODUCT_VARIANTS['graffiti-edition'].soldOut
+    ) {
+      return;
+    }
     setBag((prev) => addDuoToBag(prev));
     setDrawerOpen(true);
   };
 
   const handleUpdateQty = (variantId: VariantId, delta: number) => {
+    if (delta > 0 && PRODUCT_VARIANTS[variantId].soldOut) return;
     setBag((prev) => updateBagItemQty(prev, variantId, delta));
   };
 

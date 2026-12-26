@@ -83,7 +83,12 @@ export function CollectionSection({
                       : 'border-black/10 hover:border-black/25'
                   }`}
                 >
-                  <div className="bg-[#f0f0f0] p-6 sm:p-8">
+                  <div className="relative bg-[#f0f0f0] p-6 sm:p-8">
+                    {variant.soldOut ? (
+                      <span className="pointer-events-none absolute top-4 left-4 z-10 inline-flex items-center rounded-md bg-[#0f0f11] px-2.5 py-1 text-[11px] font-semibold leading-none tracking-[0.06em] text-white">
+                        SOLD OUT
+                      </span>
+                    ) : null}
                     <ProductPhoto
                       variant={variant}
                       className="w-full aspect-[1277/1232] max-h-[380px] mx-auto"
@@ -125,10 +130,20 @@ export function CollectionSection({
                     <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-black/8">
                       <button
                         type="button"
-                        onClick={() => onQuickAdd(variant.id)}
-                        className="flex-1 min-h-11 rounded-lg bg-[#0f0f11] px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 active:scale-[0.98] transition-all duration-150 whitespace-nowrap cursor-pointer"
+                        disabled={variant.soldOut}
+                        onClick={() => {
+                          if (variant.soldOut) return;
+                          onQuickAdd(variant.id);
+                        }}
+                        className={`flex-1 min-h-11 rounded-lg bg-[#0f0f11] px-4 py-2.5 text-sm font-medium text-white transition-all duration-150 whitespace-nowrap ${
+                          variant.soldOut
+                            ? 'opacity-50 cursor-not-allowed'
+                            : 'hover:bg-neutral-800 active:scale-[0.98] cursor-pointer'
+                        }`}
                       >
-                        Ajouter — {formatFCFA(variant.price)}
+                        {variant.soldOut
+                          ? 'Sold out'
+                          : `Ajouter — ${formatFCFA(variant.price)}`}
                       </button>
                       <button
                         type="button"

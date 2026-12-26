@@ -67,6 +67,9 @@ export function addVariantToBag(
   variantId: VariantId,
   quantity = 1
 ): CartItem[] {
+  if (PRODUCT_VARIANTS[variantId].soldOut) {
+    return bag;
+  }
   const safeQty = Math.max(1, Math.floor(quantity));
   const existingIdx = bag.findIndex((item) => item.variantId === variantId);
   if (existingIdx >= 0) {
@@ -78,6 +81,12 @@ export function addVariantToBag(
 }
 
 export function addDuoToBag(bag: CartItem[]): CartItem[] {
+  if (
+    PRODUCT_VARIANTS['classic-v'].soldOut ||
+    PRODUCT_VARIANTS['graffiti-edition'].soldOut
+  ) {
+    return bag;
+  }
   const withClassic = addVariantToBag(bag, 'classic-v', 1);
   return addVariantToBag(withClassic, 'graffiti-edition', 1);
 }
@@ -87,6 +96,9 @@ export function updateBagItemQty(
   variantId: VariantId,
   delta: number
 ): CartItem[] {
+  if (delta > 0 && PRODUCT_VARIANTS[variantId].soldOut) {
+    return bag;
+  }
   return bag
     .map((item) =>
       item.variantId === variantId
@@ -207,6 +219,9 @@ export function buildQuickWhatsAppUrl(
   qty = 1
 ): string {
   const product = PRODUCT_VARIANTS[variantId];
+  if (product.soldOut) {
+    return `https://wa.me/${WHATSAPP_NUMBER_DIGITS}`;
+  }
   const safeQty = Math.max(1, Math.floor(qty));
   const totals = calculateCartTotals([{ variantId, qty: safeQty }]);
   const shippingLabel =
@@ -235,7 +250,8 @@ export function loadBagFromStorage(): CartItem[] {
         item !== null &&
         (item.variantId === 'classic-v' || item.variantId === 'graffiti-edition') &&
         typeof item.qty === 'number' &&
-        item.qty > 0
+        item.qty > 0 &&
+        !PRODUCT_VARIANTS[item.variantId].soldOut
     );
   } catch {
     return [];

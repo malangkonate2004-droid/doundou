@@ -98,10 +98,20 @@ export function HeroSection({
               <div className="flex flex-wrap items-center gap-4 pt-1">
                 <button
                   type="button"
-                  onClick={() => onQuickAdd(active.id)}
-                  className="inline-flex min-h-12 items-center justify-center rounded-lg bg-[#0f0f11] px-6 py-3 text-sm font-medium text-white hover:bg-neutral-800 active:scale-[0.98] transition-all duration-150 whitespace-nowrap cursor-pointer"
+                  disabled={active.soldOut}
+                  onClick={() => {
+                    if (active.soldOut) return;
+                    onQuickAdd(active.id);
+                  }}
+                  className={`inline-flex min-h-12 items-center justify-center rounded-lg bg-[#0f0f11] px-6 py-3 text-sm font-medium text-white transition-all duration-150 whitespace-nowrap ${
+                    active.soldOut
+                      ? 'opacity-50 cursor-not-allowed'
+                      : 'hover:bg-neutral-800 active:scale-[0.98] cursor-pointer'
+                  }`}
                 >
-                  Ajouter au panier — {formatFCFA(active.price)}
+                  {active.soldOut
+                    ? 'Sold out'
+                    : `Ajouter au panier — ${formatFCFA(active.price)}`}
                 </button>
                 <a
                   href="#comparer"
@@ -154,7 +164,12 @@ export function HeroSection({
                 </span>
               </div>
 
-              <div className="my-2 sm:my-4 flex flex-1 items-center justify-center">
+              <div className="relative my-2 sm:my-4 flex flex-1 items-center justify-center">
+                {active.soldOut ? (
+                  <span className="pointer-events-none absolute top-1 left-0 z-10 inline-flex items-center rounded-md bg-[#0f0f11] px-2.5 py-1 text-[11px] font-semibold leading-none tracking-[0.06em] text-white">
+                    SOLD OUT
+                  </span>
+                ) : null}
                 <ProductPhoto
                   variant={active}
                   zoomed={viewMode === 'detail'}

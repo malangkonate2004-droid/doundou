@@ -22,6 +22,7 @@ export interface ProductVariant {
   detailCaption: string;
   sku: string;
   availability: string;
+  soldOut: boolean;
 }
 
 export const UNIT_PRICE_FCFA = 5000;
@@ -53,7 +54,8 @@ export const PRODUCT_VARIANTS: Record<VariantId, ProductVariant> = {
     detailScale: 'scale-[2.35]',
     detailCaption: 'Emblème « V » effet pinceau et typographie espacée sur revers doublé',
     sku: 'DN-BN-001',
-    availability: 'En stock',
+    availability: 'Sold out',
+    soldOut: true,
   },
   'graffiti-edition': {
     id: 'graffiti-edition',
@@ -77,6 +79,7 @@ export const PRODUCT_VARIANTS: Record<VariantId, ProductVariant> = {
     detailCaption: 'Impression chromée rose-violet style Y2K placée en asymétrie latérale',
     sku: 'DN-BN-002',
     availability: 'En stock',
+    soldOut: false,
   },
 };
 

@@ -74,6 +74,9 @@ export function CartDrawer({
   const [copiedMessage, setCopiedMessage] = useState<boolean>(false);
 
   const totals = calculateCartTotals(bag);
+  const hasSoldOutItem = bag.some(
+    (item) => PRODUCT_VARIANTS[item.variantId].soldOut
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -99,6 +102,7 @@ export function CartDrawer({
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (hasSoldOutItem) return;
     const nextErrors = validateCheckoutForm(form);
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
@@ -268,9 +272,16 @@ export function CartDrawer({
                       <div className="min-w-0 flex-1 space-y-2">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <h3 className="text-sm font-bold text-[#0f0f11]">
-                              {product.shortName}
-                            </h3>
+                            <div className="flex items-center gap-2">
+                              <h3 className="text-sm font-bold text-[#0f0f11]">
+                                {product.shortName}
+                              </h3>
+                              {product.soldOut ? (
+                                <span className="inline-flex items-center rounded-md bg-[#0f0f11] px-2 py-0.5 text-[10px] font-semibold leading-none tracking-[0.06em] text-white">
+                                  SOLD OUT
+                                </span>
+                              ) : null}
+                            </div>
                             <p className="text-xs text-neutral-500">
                               {product.silhouette} ·{' '}
                               <span className="font-mono tabular-nums">
@@ -307,9 +318,17 @@ export function CartDrawer({
                             </span>
                             <button
                               type="button"
+                              disabled={product.soldOut}
                               aria-label={`Augmenter la quantité de ${product.shortName}`}
-                              onClick={() => onUpdateQty(item.variantId, 1)}
-                              className="flex h-9 w-9 items-center justify-center text-[#0f0f11] hover:bg-neutral-200/60 transition-colors cursor-pointer"
+                              onClick={() => {
+                                if (product.soldOut) return;
+                                onUpdateQty(item.variantId, 1);
+                              }}
+                              className={`flex h-9 w-9 items-center justify-center text-[#0f0f11] transition-colors ${
+                                product.soldOut
+                                  ? 'opacity-40 cursor-not-allowed'
+                                  : 'hover:bg-neutral-200/60 cursor-pointer'
+                              }`}
                             >
                               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -641,8 +660,16 @@ export function CartDrawer({
 
             <button
               type="button"
-              onClick={() => setView('checkout')}
-              className="flex w-full min-h-12 items-center justify-center gap-2 rounded-lg bg-[#15803d] px-6 py-3 text-sm font-medium text-white hover:bg-[#166534] active:scale-[0.99] transition-all cursor-pointer"
+              disabled={hasSoldOutItem}
+              onClick={() => {
+                if (hasSoldOutItem) return;
+                setView('checkout');
+              }}
+              className={`flex w-full min-h-12 items-center justify-center gap-2 rounded-lg bg-[#15803d] px-6 py-3 text-sm font-medium text-white transition-all ${
+                hasSoldOutItem
+                  ? 'opacity-50 cursor-not-allowed'
+                  : 'hover:bg-[#166534] active:scale-[0.99] cursor-pointer'
+              }`}
             >
               <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Commander sur WhatsApp — {formatFCFA(totals.total)}</span>
@@ -666,8 +693,13 @@ export function CartDrawer({
             </div>
             <button
               type="submit"
+              disabled={hasSoldOutItem}
               form="doundouu-checkout-form"
-              className="flex w-full min-h-12 items-center justify-center gap-2 rounded-lg bg-[#15803d] px-6 py-3 text-sm font-medium text-white hover:bg-[#166534] active:scale-[0.99] transition-all cursor-pointer"
+              className={`flex w-full min-h-12 items-center justify-center gap-2 rounded-lg bg-[#15803d] px-6 py-3 text-sm font-medium text-white transition-all ${
+                hasSoldOutItem
+                  ? 'opacity-50 cursor-not-allowed'
+                  : 'hover:bg-[#166534] active:scale-[0.99] cursor-pointer'
+              }`}
             >
               <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Préparer le message WhatsApp</span>

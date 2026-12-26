@@ -5,6 +5,7 @@ import {
   TECHNICAL_SPECS,
   UNIT_PRICE_FCFA,
   VARIANT_LIST,
+  WHATSAPP_NUMBER_DIGITS,
   WHATSAPP_NUMBER_DISPLAY,
   type VariantId,
 } from '../data/products';
@@ -29,7 +30,11 @@ export function SpecsOrderSection({
 
   const activeOrderProduct = PRODUCT_VARIANTS[selectedVariant];
   const activeSpecProduct = PRODUCT_VARIANTS[specPreview];
-  const lineTotal = activeOrderProduct.price * qty;
+  const effectiveQty = activeOrderProduct.soldOut ? 1 : qty;
+  const lineTotal = activeOrderProduct.price * effectiveQty;
+  const duoSoldOut =
+    PRODUCT_VARIANTS['classic-v'].soldOut ||
+    PRODUCT_VARIANTS['graffiti-edition'].soldOut;
 
   return (
     <>
@@ -126,7 +131,12 @@ export function SpecsOrderSection({
           <div className="grid grid-cols-1 lg:grid-cols-12 items-start gap-10 lg:gap-12">
             {/* Sticky Left Gallery */}
             <div className="lg:col-span-6 space-y-4 lg:sticky lg:top-24">
-              <div className="rounded-2xl border border-black/8 bg-[#f0f0f0] p-6 sm:p-10">
+              <div className="relative rounded-2xl border border-black/8 bg-[#f0f0f0] p-6 sm:p-10">
+                {activeOrderProduct.soldOut ? (
+                  <span className="pointer-events-none absolute top-4 left-4 z-10 inline-flex items-center rounded-md bg-[#0f0f11] px-2.5 py-1 text-[11px] font-semibold leading-none tracking-[0.06em] text-white">
+                    SOLD OUT
+                  </span>
+                ) : null}
                 <ProductPhoto
                   variant={activeOrderProduct}
                   className="w-full max-w-[460px] mx-auto aspect-[1277/1232]"
@@ -251,9 +261,14 @@ export function SpecsOrderSection({
                 <div className="inline-flex items-center rounded-lg border border-black/15 bg-white">
                   <button
                     type="button"
+                    disabled={activeOrderProduct.soldOut}
                     aria-label="Diminuer la quantité"
                     onClick={() => setQty((prev) => Math.max(1, prev - 1))}
-                    className="flex h-11 w-11 items-center justify-center text-[#0f0f11] hover:bg-neutral-100 transition-colors cursor-pointer"
+                    className={`flex h-11 w-11 items-center justify-center text-[#0f0f11] transition-colors ${
+                      activeOrderProduct.soldOut
+                        ? 'opacity-50 cursor-not-allowed'
+                        : 'hover:bg-neutral-100 cursor-pointer'
+                    }`}
                   >
                     <Minus className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -261,13 +276,18 @@ export function SpecsOrderSection({
                     data-testid="configurator-qty"
                     className="min-w-10 text-center font-mono text-sm font-bold tabular-nums text-[#0f0f11]"
                   >
-                    {qty}
+                    {effectiveQty}
                   </span>
                   <button
                     type="button"
+                    disabled={activeOrderProduct.soldOut}
                     aria-label="Augmenter la quantité"
                     onClick={() => setQty((prev) => Math.min(10, prev + 1))}
-                    className="flex h-11 w-11 items-center justify-center text-[#0f0f11] hover:bg-neutral-100 transition-colors cursor-pointer"
+                    className={`flex h-11 w-11 items-center justify-center text-[#0f0f11] transition-colors ${
+                      activeOrderProduct.soldOut
+                        ? 'opacity-50 cursor-not-allowed'
+                        : 'hover:bg-neutral-100 cursor-pointer'
+                    }`}
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -278,29 +298,56 @@ export function SpecsOrderSection({
               <div className="space-y-3">
                 <button
                   type="button"
+                  disabled={activeOrderProduct.soldOut}
                   onClick={() => {
+                    if (activeOrderProduct.soldOut) return;
                     onAddToBag(selectedVariant, qty);
                     setQty(1);
                   }}
-                  className="w-full min-h-12 rounded-lg bg-[#0f0f11] px-6 py-3.5 text-sm font-medium text-white hover:bg-neutral-800 active:scale-[0.99] transition-all duration-150 whitespace-nowrap cursor-pointer"
+                  className={`w-full min-h-12 rounded-lg bg-[#0f0f11] px-6 py-3.5 text-sm font-medium text-white transition-all duration-150 whitespace-nowrap ${
+                    activeOrderProduct.soldOut
+                      ? 'opacity-50 cursor-not-allowed'
+                      : 'hover:bg-neutral-800 active:scale-[0.99] cursor-pointer'
+                  }`}
                 >
-                  Ajouter au panier — {formatFCFA(lineTotal)}
+                  {activeOrderProduct.soldOut
+                    ? 'Sold out'
+                    : `Ajouter au panier — ${formatFCFA(lineTotal)}`}
                 </button>
 
-                <a
-                  href={buildQuickWhatsAppUrl(selectedVariant, qty)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex w-full min-h-12 items-center justify-center gap-2 rounded-lg bg-[#15803d] px-5 py-3 text-sm font-medium text-white hover:bg-[#166534] transition-colors whitespace-nowrap"
-                >
-                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Commander sur WhatsApp — {formatFCFA(lineTotal)}</span>
-                </a>
+                {activeOrderProduct.soldOut ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="flex w-full min-h-12 items-center justify-center gap-2 rounded-lg bg-[#15803d] px-5 py-3 text-sm font-medium text-white opacity-50 whitespace-nowrap cursor-not-allowed"
+                  >
+                    <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Commander sur WhatsApp — {formatFCFA(lineTotal)}</span>
+                  </button>
+                ) : (
+                  <a
+                    href={buildQuickWhatsAppUrl(selectedVariant, qty)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex w-full min-h-12 items-center justify-center gap-2 rounded-lg bg-[#15803d] px-5 py-3 text-sm font-medium text-white hover:bg-[#166534] transition-colors whitespace-nowrap"
+                  >
+                    <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Commander sur WhatsApp — {formatFCFA(lineTotal)}</span>
+                  </a>
+                )}
 
                 <button
                   type="button"
-                  onClick={onAddDuo}
-                  className="w-full min-h-12 rounded-lg border border-black/15 bg-white px-5 py-3 text-sm font-medium text-[#0f0f11] hover:border-[#a61e80] hover:text-[#a61e80] transition-colors cursor-pointer"
+                  disabled={duoSoldOut}
+                  onClick={() => {
+                    if (duoSoldOut) return;
+                    onAddDuo();
+                  }}
+                  className={`w-full min-h-12 rounded-lg border border-black/15 bg-white px-5 py-3 text-sm font-medium text-[#0f0f11] transition-colors ${
+                    duoSoldOut
+                      ? 'opacity-50 cursor-not-allowed'
+                      : 'hover:border-[#a61e80] hover:text-[#a61e80] cursor-pointer'
+                  }`}
                 >
                   Ajouter le duo (Classic V + Graffiti) —{' '}
                   {formatFCFA(UNIT_PRICE_FCFA * 2)}
@@ -312,7 +359,11 @@ export function SpecsOrderSection({
                 <div className="flex items-center justify-between gap-4">
                   <span>Commandes WhatsApp</span>
                   <a
-                    href={buildQuickWhatsAppUrl(selectedVariant, qty)}
+                    href={
+                      activeOrderProduct.soldOut
+                        ? `https://wa.me/${WHATSAPP_NUMBER_DIGITS}`
+                        : buildQuickWhatsAppUrl(selectedVariant, qty)
+                    }
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-mono font-semibold tabular-nums text-[#0f0f11] underline underline-offset-4 hover:text-[#15803d]"
